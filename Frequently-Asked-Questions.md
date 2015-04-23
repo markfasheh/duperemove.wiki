@@ -39,10 +39,12 @@ Essentially though, the underlying representation of an extent in Btrfs can not 
 
 ## Is duperemove safe ? Can it break my data ?
 
-Duperemove do not deduplicate the data : it tells the kernel what do to.  
+Duperemove do not deduplicate the data itself : it informs the kernel that these extents are the same, and shall be dedupe. 
 The kernel recheck the data bit-by-bit, under lock, to prevent parallel access / changes on the target inodes and ensure data integrity & safety.  
 
-So, except with a kernel bug, dedupe is safe.  
+This is why duperemove compare data on a hash-basis, without taking care of hash collision. If such a collision is found, duperemove will pass extents to the kernel, that will compare it bit-by-bit.
+
+Thus, except with a kernel bug, dedupe is safe.  
 
 ## What is the cost of deduplication ?
 
