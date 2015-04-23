@@ -33,7 +33,7 @@ outside of the series. Since duperemove can't resolve that information
 it will account the shared data against our dedupe operation while in
 reality, the kernel might deduplicate it further for us.
 
-Why are my files showing dedupe but my disk space is not shrinking?
+## Why are my files showing dedupe but my disk space is not shrinking?
 
 This is a little complicated, but it comes down to a feature in Btrfs called bookending. The Btrfs wiki explains this in detail.
 
