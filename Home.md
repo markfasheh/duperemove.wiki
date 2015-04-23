@@ -13,9 +13,7 @@ Duperemove is a Linux tool for finding duplicate extents in files. If run agains
 
 # Duperemove Design
 
-TODO: Description of duperemoves 3 steps of operation
-
-TODO:     - Document cpu / memory / disk usage for each step
+[How to test duperemove performance](https://github.com/markfasheh/duperemove/wiki/Duperemove-Design)
 
 # Testing and Performance
 
