@@ -15,11 +15,9 @@ Internally duperemove is classifying extents based on various criteria
 like length, number of identical extents, etc. The printout we give is
 based on the results of that classification.
 
-
 ## How can I find out my space savings after a dedupe?
 
 Duperemove will print out an estimate of the saved space after a dedupe operation for you. It is common for btrfs space reporting to be 'behind' while delayed updates get processed so `df` doesn't always show the most up to date information. Instead, use `btrfs fi df` before and after the dedupe operation to see where the space went.
-
 
 ## Why is the total deduped data report an estimate?
 
@@ -38,3 +36,14 @@ reality, the kernel might deduplicate it further for us.
 This is a little complicated, but it comes down to a feature in Btrfs called bookending. The Btrfs wiki explains this in detail.
 
 Essentially though, the underlying representation of an extent in Btrfs can not be split (with small exception). So sometimes we can end up in a situation where a file extent gets partially deduped (and the extents marked as shared) but the underlying extent item is not freed or truncated.
+
+## Is duperemove safe ? Can it break my data ?
+
+Duperemove do not deduplicate the data : it tells the kernel what do to.  
+The kernel recheck the data bit-by-bit, under lock, to prevent parallel access / changes on the target inodes and ensure data integrity & safety.  
+
+So, except with a kernel bug, dedupe is safe.  
+
+## What is the cost of deduplication ?
+
+Deduplication will lead to an increased fragmentation. The smaller is the blocksize the bigger is the resulting fragmentation & space saving.
