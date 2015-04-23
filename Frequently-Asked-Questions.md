@@ -32,3 +32,9 @@ data region in one of them. That data could be shared with a file
 outside of the series. Since duperemove can't resolve that information
 it will account the shared data against our dedupe operation while in
 reality, the kernel might deduplicate it further for us.
+
+Why are my files showing dedupe but my disk space is not shrinking?
+
+This is a little complicated, but it comes down to a feature in Btrfs called bookending. The Btrfs wiki explains this in detail.
+
+Essentially though, the underlying representation of an extent in Btrfs can not be split (with small exception). So sometimes we can end up in a situation where a file extent gets partially deduped (and the extents marked as shared) but the underlying extent item is not freed or truncated.
