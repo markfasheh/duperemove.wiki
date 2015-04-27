@@ -24,7 +24,7 @@ So we're designing tables here then. I'm thinking the following tables:
 
 * hashes table: basically what we store in struct block_hash with additional info to get back to a file
   * file id (ino / subvol): Should allow us to do a lookup to the file info table (why do we need this?)
-  * digest: Index by this field? I think we probably want same digests as close to each other as possible
+  * digest: Index by this field? I think we probably want same digests as close to each other as possible. However, indexing by fileid will make the db most "streamable" (sequential read/write).
   * block flags
   * loff
 
