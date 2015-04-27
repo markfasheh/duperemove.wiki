@@ -2,6 +2,8 @@
 
 Actually I'd like to move to sqlite for storing hashes. It supports caching, random I/O (obviously), is extensible an a well known project. I don't want to implement most of these features on my own when I can have someone else do it for me :) I will have to dust off my SQL skills. The random access in particular will be important for our find-new feature as duperemove will want to update hashes out of any particular order.
 
+Interesting stuff about sqlite programming : http://stackoverflow.com/questions/1711631/improve-insert-per-second-performance-of-sqlite
+
 So we're designing tables here then. I'm thinking the following tables:
 
 * config table: basic key-value for things like
