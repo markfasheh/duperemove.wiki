@@ -26,4 +26,5 @@ So we're designing tables here then. I'm thinking the following tables:
   * file id (ino / subvol): Should allow us to do a lookup to the file info table (why do we need this?)
   * digest: Index by this field? I think we probably want same digests as close to each other as possible
   * block flags
+  * loff
 
