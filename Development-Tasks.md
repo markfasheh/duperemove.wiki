@@ -4,11 +4,11 @@ If a task has been checkmarked, it is at least feature complete and in master br
 
 # Small / Medium Tasks
 
-- [ ] Move our file backend to an sqlite db.
+- [x] Move our file backend to an sqlite db.
   - This is particularly important because the next version of duperemove will depend more heavily on the file backend and I would like to get the sqlite backend in there before we push that out.
   - right now our backend is essentially a streaming write of memory state to disk. This works great for unit testing of the various dedupe stages, but as soon as we want to do anything fancy with our data things are going to need major updating. Before that happens, I'd like to move to a backend that can handle a couple of essentials such as caching, random access, and flexibility to grow portions of a dataset.
 
-- [ ] Add a mode (or new binary called `duperemove-fdupes`?) where we take a file list from [fdupes](https://github.com/adrianlopezroche/fdupes) and do whole-file dedupe on said list.
+- [x] Add a mode (or new binary called `duperemove-fdupes`?) where we take a file list from [fdupes](https://github.com/adrianlopezroche/fdupes) and do whole-file dedupe on said list.
   - For this we skip most of the file scan and all of the csum stages
   - It does not interact with most options (i.e., we're not writing hashfiles from this)
   - Might require small enhancements to the dedupe core but otherwise it can handle this pretty easily.
