@@ -13,14 +13,14 @@ The first two tests measure performance of the file hash and extent finding step
 
 ### File scan / hash performance
 
-    weyoun2:~ # time ./duperemove -hr --hash-threads=16 --write-hashes=/root/slash-home-pre-dedupe.dup /btrfs/ &> slash-home-write-hashes.log
+    weyoun2:~ # time duperemove -hr --io-threads=16 --write-hashes=/root/slash-home-pre-dedupe.dup /btrfs/ &> duperemove.log
     real    22m29.311s
     user    3m2.211s
     sys     3m52.568s
 
 ### Dedupe Performance
 
-    weyoun2:~ # time ./duperemove --read-hashes=/root/slash-home-pre-dedupe.dup &> /dev/null
+    weyoun2:~ # time duperemove -dvh --read-hashes=/root/slash-home-pre-dedupe.dup --io-threads=16 &> duperemove.log
     real    19m9.587s
     user    9m17.129s
     sys     10m30.541s
@@ -33,6 +33,8 @@ We reboot to run with no disk cache present. The numbers until now were just bre
     real    45m32.311s
     user    14m15.198s
     sys     13m24.554s
+
+_Note: this should be rerun with the '--io-threads=16' argument_
 
 So, for this run, duperemove took about 45 minutes to hash and dedupe around 700 Gigabytes of data.
 
