@@ -18,9 +18,12 @@ The first two tests measure performance of the file hash and extent finding step
     user    3m2.211s
     sys     3m52.568s
 
-### Find extents performance
+### Dedupe Performance
+
     weyoun2:~ # time ./duperemove --read-hashes=/root/slash-home-pre-dedupe.dup &> /dev/null
-    <PLACEHOLDER FILL IN AFTER RUN>
+    real    19m9.587s
+    user    9m17.129s
+    sys     10m30.541s
 
 ### Full run
 
@@ -31,4 +34,13 @@ We reboot to run with no disk cache present. The numbers until now were just bre
     user    14m15.198s
     sys     13m24.554s
 
-So, for this run, duperemove took about 45 minutes to hash and dedupe 700 Gigabytes of data.
+So, for this run, duperemove took about 45 minutes to hash and dedupe around 700 Gigabytes of data.
+
+
+### Differences from v0.09
+
+A couple things immediately stand out - v0.10 has slightly better selection criteria for considering files, hence the smaller number of files we chose as candidates here. This translates into smaller memory overhead as v0.09 needlessly kept many non-candidates in memory.
+
+Also, user time for the hashing phase has dropped dramatically as a result of our using murmur3 for the hashing.
+
+The multi threaded dedupe stage also shows here - we now do the entire dedupe stage in the time it takes v0.09 to assemble extents from the duped blocks.
