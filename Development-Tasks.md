@@ -18,6 +18,7 @@ If a task has been checkmarked, it is at least feature complete and in master br
   - posix_fadvise with POSIX_FADV_SEQUENTIAL
   - readahead(2)
   - mmap (with madvise)
+  - ioctl BLKRASET et BLKRAGET : set readahead for the whole fs
 
 - [ ] csum_whole_file() still does a read/checksum of holes and unwritten
   extents (even though we detect and mark them now).  If we calculate and
