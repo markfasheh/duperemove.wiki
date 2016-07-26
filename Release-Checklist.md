@@ -10,3 +10,4 @@ This is preliminary and just some notes.
   - For next release, rewrite intro and usage examples to heavily feature hashfiles.
   - Add a usage section to the man page (can be same as part of the readme)
   - Update/add a common issues portion to the docs, mine the issues section for this
+    - -A option is common
