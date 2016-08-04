@@ -17,5 +17,6 @@ This is preliminary and just some notes.
          - remove files from it ('-R')
          - demonstrate that we can ctrl-C after csum stage and restart with same hashfile
       - fdupes mode
+      - block dedupe
   - Update/add a common issues portion to the docs, mine the issues section for this
     - -A option is common
