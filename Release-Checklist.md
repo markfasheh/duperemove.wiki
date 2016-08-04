@@ -20,3 +20,5 @@ This is preliminary and just some notes.
       - block dedupe
   - Update/add a common issues portion to the docs, mine the issues section for this
     - -A option is common
+  - Add information in FAQ about memory usage
+      - how to estimate total memory that will be taken by each duplicate block (sizeof(struct file_block) * how many dupe blocks we find)
