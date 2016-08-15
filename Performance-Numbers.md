@@ -1,9 +1,8 @@
 Here are some sample performance numbers for Duperemove v0.11. See [this page for Duperemove v0.10 numbers](https://github.com/markfasheh/duperemove/wiki/Performance-Numbers-for-Duperemove-v0.10)
 
+The tests are run on a Dell Precision T3610 workstation. You can find more information about the hardware and software setup [here](https://github.com/markfasheh/duperemove/wiki/Precision-T3610-Info).
 
-With this page I want to provide some example performance numbers so users have an idea of what to expect when they run duperemove on non-trivial data sets.
-
-The following tests were run on a Dell Precision T3610 workstation with a copy of `/home` from my workstation rsynced to a fresh btrfs partition. You can find more information about the hardware and software setup [here](https://github.com/markfasheh/duperemove/wiki/Precision-T3610-Info)
+The kernel version is 4.6.0.
 
 The version of duperemove used here is [v0.11beta1](https://github.com/markfasheh/duperemove/tree/v0.11.beta1).
 
