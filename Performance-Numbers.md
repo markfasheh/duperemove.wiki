@@ -18,17 +18,20 @@ So I do two primary tests to get an idea of how Duperemove is performing with re
 
 This test gives us a decent idea of file scan performance with a non-trivial number of files. There is a low level of duplication in this data set however the files come from a real world source.
 
-There are about 1.1 million files in the data set totally ~720 gigabytes of data. Of those files, duperemove finds 128433 of them to be candidates for deduplication. The data itself is a very mixed set of documents, (source code, papers, etc) and media files (ISO images, music, movies, books).
+There are about 1.1 million files in the data set totaling ~720 gigabytes of data. Of those files, duperemove finds  ~129 thousand of them to be candidates for deduplication. The data itself is a very mixed set of documents, (source code, papers, etc) and media files (ISO images, music, movies, books).
 
 The first two tests measure performance of the file hash and extent finding steps independent of each other. Finally we do a full combined run with dedupe to get a more realistic test.
 
 ### File scan / hash performance
 
     weyoun2:~ # time duperemove -hr --io-threads=16 --write-hashes=/root/slash-home-pre-dedupe.dup /btrfs/ &> duperemove.log
+    real    24m16.291s
+    user    2m43.473s
+    sys     9m57.563s
 
 ### Dedupe Performance
 
-    weyoun2:~ # time duperemove -dvh --read-hashes=/root/slash-home-pre-dedupe.dup --io-threads=16 &> duperemove.log
+    weyoun2:~ # time duperemove -dvh --io-threads=16 --read-hashes=/root/slash-home-pre-dedupe.dup &> duperemove.log
 
 ### Full run
 
