@@ -18,7 +18,7 @@ So I do two primary tests to get an idea of how Duperemove is performing with re
 
 This test gives us a decent idea of file scan performance with a non-trivial number of files. There is a low level of duplication in this data set however the files come from a real world source.
 
-There are about 1.1 million files in the data set totaling ~720 gigabytes of data. Of those files, duperemove finds  ~129 thousand of them to be candidates for deduplication. The data itself is a very mixed set of documents, (source code, papers, etc) and media files (ISO images, music, movies, books).
+There are about 1.1 million files in the data set totaling ~721 gigabytes of data. Of those files, duperemove finds  ~129 thousand of them to be candidates for deduplication. The data itself is a very mixed set of documents, (source code, papers, etc) and media files (ISO images, music, movies, books).
 
 The first two tests measure performance of the file hash and extent finding steps independent of each other. Finally we do a full combined run with dedupe to get a more realistic test.
 
@@ -32,17 +32,20 @@ The first two tests measure performance of the file hash and extent finding step
 ### Dedupe Performance
 
     weyoun2:~ # time duperemove -dvh --io-threads=16 --read-hashes=/root/slash-home-pre-dedupe.dup &> duperemove.log
+    real    14m26.798s
+    user    0m19.567s
+    sys     20m29.798s
 
 ### Full run
 
 We reboot to run with no disk cache present. The numbers until now were just breaking down the first two steps for informational purposes. This is representative of what a user would actually experience if they ran duperemove against this data set. I saved the results to a file to check for errors.
 
     weyoun2:~ # time -drh --io-threads=16 --hashfile=test.dup /btrfs/ &> full_run.txt
+    real    38m49.858s
+    user    3m9.084s  
+    sys     30m31.604s
 
-So, for this run, duperemove took about 45 minutes to hash and dedupe around 700 Gigabytes of data. We had a total space savings of around XXXgb.
-
-
-### Differences from v0.10
+So, for this run, duperemove took about 39 minutes to hash and dedupe around 721 Gigabytes of data. We had a total space savings of 79G.
 
 ## High duplication of data
 
