@@ -51,10 +51,18 @@ So, for this run, duperemove took about 39 minutes to hash and dedupe around 721
 
 Compared to our previous test, the data in this test is entirely synthetic. In many ways however this test is far more realistic in terms of what I have learned by talking to users of Duperemove, often via the Duperemove issue tracker.
 
-- filecount
-- total size
+The data itself is about 40% zeros, with the remaining blocks being filled from a pre-defined rotating pattern, guaranteeing that essentially every block in the data set can be deduped. There are a total of 112 8G files for a total of 898G of data.
 
-The data itself is about 40% zeros, with the remaining blocks being filled from a pre-defined rotating pattern, guaranteeing that essentially every block in the data set can be deduped.
+Scan performance is just about where we expect it:
+
+    weyoun2:~ # time duperemove -rh  --io-threads=16 --write-hashes=test.dup /btrfs/ &> duperemove.log
+    real    29m15.482s 
+    user    3m13.455s  
+    sys     10m18.635s
+
+This time we'll proceed directly to the full run. We have scan performance and can work back from there to isolate the dedupe stage. We will see that this takes longer than the mixed data test. The reason for this is the much higher count of duplicate blocks that need to be processed.
+
+
 
 ### Differences from v0.10
 
