@@ -2,19 +2,18 @@
 ## 3-steps of operation
 ### Checksum phase
 #### Description
-This phase makes duperemove compute hashes for the whole dataset.  
-Duperemove grab a list of regular file. Each of them are read in *blocksize* chunks, and are checksumed.
+In this phase, duperemove will compute hashes for the dataset. The file list for hashing is taken from the command line and the hashfile, if an existing one is provided. Each file is read in *blocksize* chunks, each of which is checksumed and inserted into a database. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
 #### Options
-This phase is affected by these optional options: "-b size", "-r", "--hash-threads=N", "--lookup-extents=[yes|no]".  
-This phase **require** a list of object.
+This phase is affected by these optional options: "--hashfile=", "-b size", "-r", "--io-threads=N", "--lookup-extents=[yes|no]".  
+This phase **requires** a list of objects.
 #### Phase results
-After this phase, duperemove are able to look at similar data. Data structures which contains hashes and files informations are stored in memory by default, ready for phase #2.  
+After this phase, duperemove is able to look at similar data. Data structures which contains hashes and files information are stored in memory by default, ready for phase #2.  
 This phase can be bypassed to speed up subsequent execution on the same dataset.  
-To do this, see the "--write-hashes=hashfile" switch.
+To do this, see the "--hashes=hashfile" switch.
 #### CPU / memory / disk usage
   * Disk intensive. The whole dataset is read (except for non-regular files and too small files).
   * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
-  * Lot of memory, depending of *blocksize* and dataset, linear increase. Expect 4GB of memory per 1TB of data.
+  * _(This seems old, from before we were using sqlite Lot of memory, depending of *blocksize* and dataset, linear increase. Expect 4GB of memory per 1TB of data)_
 
 ### Find-dupes phase
 #### Description
