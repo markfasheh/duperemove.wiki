@@ -23,3 +23,4 @@ This is preliminary and just some notes.
   - Add information in FAQ about memory usage
       - how to estimate total memory that will be taken by each duplicate block (sizeof(struct file_block) * how many dupe blocks we find)
       - other common structures (filerec?)
+  - put some pointers to the wiki in the documentation
