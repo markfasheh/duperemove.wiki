@@ -20,7 +20,7 @@ If a task has been checkmarked, it is at least feature complete and in master br
   - mmap (with madvise)
   - ioctl BLKRASET et BLKRAGET : set readahead for the whole fs
 
-- [ ] csum_whole_file() still does a read/checksum of holes and unwritten
+- [x] csum_whole_file() still does a read/checksum of holes and unwritten
   extents (even though we detect and mark them now).  If we calculate and
   store (in memory) the checksum of a zero'd block, we can skip the read and
   copy our known value directly into the block digest member.
@@ -41,12 +41,12 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 - [x] **(not needed now that we have the bloom filter code)** Improve memory usage by freeing non-duplicated hashes after the csum step
   - This is a tiny bit tricky because the extent search assumes file block hashes are logically contiguous - it needs to know that if the next block isn't contiguous that the search can end.
 
-- [ ] Use capabilities of SQL for efficiency
+- [x] Use capabilities of SQL for efficiency
   - `dbfile_load_hashes_bloom`: query for digests that occur more than once and iterate over those (e.g. `select digest from hashes group by digest having count(*) > 1;`)
 
 # Large Tasks
 
-- [ ] Store results of our search to speed up subsequent runs.
+- [x] **(done excpet now we use mtime so as to be portable)** Store results of our search to speed up subsequent runs.
   - When writing hashes, store latest btrfs transaction id in the hash file (import find-new from btrfsprogs for this)
   - When reading hashes and we have a transaction id, do a scan of btrfs objects to see which inodes have changed.
     - Changed inodes get re-checksummed
@@ -57,6 +57,7 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
     keep the hash database updated.
 
 - [ ] Lookup extent owners during checksum phase
+  - This is waiting on implementation of a new ioctl to reverse map extents to inodes
   - We can use this later for a more accurate duplicate extent search.
   - Can also be used to skip reading extents that have already been read.
     For example, if files A and B share an extent, we can just copy the
@@ -103,8 +104,8 @@ We have a kernel component which needs maintenance, this list describes some of 
 
 - [x] Allow dedupe of extents with non-aligned length. Basically we want to dedupe the tail of files and extent-same was rejecting unaligned len. Fix is in the btrfs tree.
 
-- [ ] Fix readpage / btrfs-extent-same deadlock. We're taking page lock and extent lock in opposite orders, btrfs-extent-same code needs to be fixed.
+- [x] Fix readpage / btrfs-extent-same deadlock. We're taking page lock and extent lock in opposite orders, btrfs-extent-same code needs to be fixed.
 
-- [ ] Optional mtime updates (need to discuss this on list). Clone is updating mtime, which blows up backup programs for some users. We want a 'dont-set-mtime' flag that btrfs-extent-same can pass through to clone when userspace requests it.
+- [x] **(done except better because no flag is needed)** Optional mtime updates (need to discuss this on list). Clone is updating mtime, which blows up backup programs for some users. We want a 'dont-set-mtime' flag that btrfs-extent-same can pass through to clone when userspace requests it.
 
-- [ ] Allow for dedupe of same file. Clone supports this now so we want to remove our checks and do sanity testing of various scenarios.
+- [x] **(done but this exposes some extremely poor performance in btrfs fiemap, disabled for now)** Allow for dedupe of same file. Clone supports this now so we want to remove our checks and do sanity testing of various scenarios.
