@@ -73,7 +73,7 @@ So, for this run, duperemove took about 5 hours and 47 minutes to hash and dedup
 
 ### Some more notes
 
-Most of the time spent here was in finding extents from our duplicate blocks. The actual dedupe stage takes roughly 90 minutes. Here's the extent finding stage, isolated:
+Most of the time spent here was in finding extents from our duplicate blocks. The actual dedupe stage takes roughly 60 minutes. Here's the extent finding stage, isolated:
 
     weyoun2:~ # time duperemove --io-threads=16 -h --read-hashes=test.dup &> duperemove.log
     real    258m34.152s
