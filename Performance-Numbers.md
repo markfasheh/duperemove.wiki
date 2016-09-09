@@ -4,15 +4,13 @@ The tests are run on a Dell Precision T3610 workstation. You can find more infor
 
 The kernel version is 4.6.0.
 
-The version of duperemove used here is [v0.11beta1](https://github.com/markfasheh/duperemove/tree/v0.11.beta1).
+The version of duperemove used here is [v0.11beta1 from master branch](https://github.com/markfasheh/duperemove/).
 
 My testing is limited by two technical factors
 - the total amount of fast disk space I have available (this is not a cost issue but one of technology and convenience)
 - the data needs to be sourced from somewhere (I don't run a data center)
 
 So I do two primary tests to get an idea of how Duperemove is performing with respect to previous versions.
-
----  DATA BELOW THIS POINT IS IN PROGRESS
 
 ## Many files / Mixed data test
 
@@ -45,13 +43,13 @@ We reboot to run with no disk cache present. The numbers until now were just bre
     user    3m9.084s  
     sys     30m31.604s
 
-So, for this run, duperemove took about 39 minutes to hash and dedupe around 721 Gigabytes of data. We had a total space savings of 79G.
+So, for this run, duperemove took about 39 minutes to hash and dedupe 721 Gigabytes of data. We deduped a total of 79G.
 
 ## High duplication of data
 
 Compared to our previous test, the data in this test is entirely synthetic. In many ways however this test is far more realistic in terms of what I have learned by talking to users of Duperemove, often via the Duperemove issue tracker.
 
-The data itself is about 40% zeros, with the remaining blocks being filled from a pre-defined rotating pattern, guaranteeing that essentially every block in the data set can be deduped. There are a total of 112 8G files for a total of 898G of data.
+The data itself is about 40% zeros, with the remaining blocks being filled from a random rotating pattern. There are a total of 112 8G files for a total of 898G of data. We wind up deduping around 385G.
 
 Scan performance is just about where we expect it:
 
@@ -62,8 +60,28 @@ Scan performance is just about where we expect it:
 
 This time we'll proceed directly to the full run. We have scan performance and can work back from there to isolate the dedupe stage. We will see that this takes longer than the mixed data test. The reason for this is the much higher count of duplicate blocks that need to be processed.
 
+Our full run:
 
+    weyoun2:~ time duperemove --io-threads=16 -rdh --dedupe-options=nofiemap --hashfile=test.dup /btrfs &> duperemove.log
+    real    347m40.839s
+    user    257m9.516s
+    sys     23m38.256s
+
+*Note: I had to turn fiemap off for this test due to a Btrfs bug.*
+
+So, for this run, duperemove took about 5 hours and 47 minutes to hash and dedupe 898 Gigabytes of data. We deduped a total of 385G.
+
+### Some more notes
+
+Most of the time spent here was in finding extents from our duplicate blocks. The actual dedupe stage takes roughly 90 minutes. Here's the extent finding stage, isolated:
+
+    weyoun2:~ # time duperemove --io-threads=16 -h --read-hashes=test.dup &> duperemove.log
+    real    258m34.152s
+    user    258m32.709s
+    sys     0m1.115s
+
+Future performance improvements will be focusing on the extent finding stage.
 
 ### Differences from v0.10
 
-Duperemove v0.10 does not complete this test _in a reasonable amount of time_.
+Duperemove v0.10 does not complete this test _in a reasonable amount of time_ (_Note, check without fiemap_).
