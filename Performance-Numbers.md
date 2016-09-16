@@ -2,7 +2,7 @@ Here are some sample performance numbers for Duperemove v0.11. See [this page fo
 
 The tests are run on a Dell Precision T3610 workstation. You can find more information about the hardware and software setup [here](https://github.com/markfasheh/duperemove/wiki/Precision-T3610-Info).
 
-The kernel version is 4.6.0.
+The kernel version is 4.7.0.
 
 The version of duperemove used here is [v0.11beta2 from master branch](https://github.com/markfasheh/duperemove/).
 
@@ -57,21 +57,22 @@ This time we'll proceed directly to the full run. We have scan performance and c
 Our full run:
 
     weyoun2:~ time duperemove --io-threads=16 -rdh --dedupe-options=nofiemap --hashfile=test.dup /btrfs &> duperemove.log
+    real    164m28.000s
+    user    359m12.216s
+    sys     25m46.192s
 
 *Note: I had to turn fiemap off for this test due to a Btrfs bug.*
 
-So, for this run, duperemove took about XX hours and XX minutes to hash and dedupe 898 Gigabytes of data. We deduped a total of 385G.
+So, for this run, duperemove took about 2 hours and 44 minutes to hash and dedupe 898 Gigabytes of data. We deduped a total of 385G.
 
 ### Some more notes
 
-Most of the time spent here was in finding extents from our duplicate blocks. The actual dedupe stage takes roughly 60 minutes. Here's the extent finding stage, isolated:
+Most of the time spent here was in finding extents from our duplicate blocks. The actual dedupe stage takes roughly 50 minutes. Here's the extent finding stage, isolated:
 
     weyoun2:~ # time duperemove --cpu-threads=8 -h --read-hashes=test.dup &> duperemove.log
     real    88m18.711s
     user    352m39.888s
     sys     0m11.220s
-
-Future performance improvements will be focusing on the extent finding stage.
 
 ### Differences from v0.10
 
