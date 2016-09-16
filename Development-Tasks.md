@@ -63,7 +63,7 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
     For example, if files A and B share an extent, we can just copy the
     hashes from the first read instead of checksumming it twice.
 
-- [ ] Multi-threaded extent search.
+- [x] Multi-threaded extent search.
   - This needs locking and atomic updates to some fields, so it's not quite
     as straight forward as threading the hash or dedupe stage.  A start
     would be to have find_all_dups queue up appropriate dup_blocks_lists to
