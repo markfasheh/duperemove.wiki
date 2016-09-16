@@ -23,6 +23,9 @@ The first two tests measure performance of the file hash and extent finding step
 ### File scan / hash performance
 
     weyoun2:~ # time duperemove -hr --io-threads=16 --write-hashes=/root/slash-home-pre-dedupe.dup /btrfs/ &> duperemove.log
+    real    24m21.103s
+    user    2m41.310s
+    sys     10m0.896s
 
 ### Dedupe Performance
 
