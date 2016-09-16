@@ -80,6 +80,16 @@ Most of the time spent here was in finding extents from our duplicate blocks. Th
     user    352m39.888s
     sys     0m11.220s
 
+### Block dedupe
+
+Block dedupe mode skips the extent finding stage and proceeds directly to deduping from our block hashes. This gives us even more performance, at the expense of optimizing some of our dedupes into larger extents. There are more specifics on block dedupe in the man page.
+
+    weyoun2:~ # time duperemove --io-threads=16 -rdh --dedupe-options=nofiemap,block --hashfile=block-dedupe.dup /btrfs/ &> duperemove.log
+    real    66m42.962s
+    user    3m47.076s
+    sys     68m38.044s
+
+
 ### Differences from v0.10
 
 Duperemove v0.10 does not complete this test _in a reasonable amount of time_ (_Note, check without fiemap_).
