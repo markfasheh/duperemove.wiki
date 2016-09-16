@@ -54,31 +54,28 @@ The data itself is about 40% zeros, with the remaining blocks being filled from 
 Scan performance is just about where we expect it:
 
     weyoun2:~ # time duperemove -rh  --io-threads=16 --write-hashes=test.dup /btrfs/ &> duperemove.log
-    real    29m15.482s 
-    user    3m13.455s  
-    sys     10m18.635s
+    real    28m1.884s
+    user    3m12.104s
+    sys     4m14.704s
 
 This time we'll proceed directly to the full run. We have scan performance and can work back from there to isolate the dedupe stage. We will see that this takes longer than the mixed data test. The reason for this is the much higher count of duplicate blocks that need to be processed.
 
 Our full run:
 
     weyoun2:~ time duperemove --io-threads=16 -rdh --dedupe-options=nofiemap --hashfile=test.dup /btrfs &> duperemove.log
-    real    347m40.839s
-    user    257m9.516s
-    sys     23m38.256s
 
 *Note: I had to turn fiemap off for this test due to a Btrfs bug.*
 
-So, for this run, duperemove took about 5 hours and 47 minutes to hash and dedupe 898 Gigabytes of data. We deduped a total of 385G.
+So, for this run, duperemove took about XX hours and XX minutes to hash and dedupe 898 Gigabytes of data. We deduped a total of 385G.
 
 ### Some more notes
 
 Most of the time spent here was in finding extents from our duplicate blocks. The actual dedupe stage takes roughly 60 minutes. Here's the extent finding stage, isolated:
 
-    weyoun2:~ # time duperemove --io-threads=16 -h --read-hashes=test.dup &> duperemove.log
-    real    258m34.152s
-    user    258m32.709s
-    sys     0m1.115s
+    weyoun2:~ # time duperemove --cpu-threads=8 -h --read-hashes=test.dup &> duperemove.log
+    real    88m18.711s
+    user    352m39.888s
+    sys     0m11.220s
 
 Future performance improvements will be focusing on the extent finding stage.
 
