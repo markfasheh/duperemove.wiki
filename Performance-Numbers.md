@@ -4,7 +4,7 @@ The tests are run on a Dell Precision T3610 workstation. You can find more infor
 
 The kernel version is 4.6.0.
 
-The version of duperemove used here is [v0.11beta1 from master branch](https://github.com/markfasheh/duperemove/).
+The version of duperemove used here is [v0.11beta2 from master branch](https://github.com/markfasheh/duperemove/).
 
 My testing is limited by two technical factors
 - the total amount of fast disk space I have available (this is not a cost issue but one of technology and convenience)
