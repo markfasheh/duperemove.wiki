@@ -4,7 +4,7 @@ Please keep in mind that this wiki a work in progress, and I am very early in th
 
 # What is Duperemove
 
-Duperemove is a Linux tool for finding duplicate extents in files. If run against the btrfs file system, it can optionally submit those extents to the kernel for deduplication.
+Duperemove is a Linux tool for finding duplicate extents in files. If run against file system that supports the Linux extent-same ioctl, it can optionally submit those extents to the kernel for deduplication.
 
 # Duperemove User Documentation
 [Frequently Asked Questions (for git master)](https://github.com/markfasheh/duperemove/blob/master/FAQ.md)
