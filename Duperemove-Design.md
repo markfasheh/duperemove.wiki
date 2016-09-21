@@ -4,6 +4,9 @@ Duperemove has 3 primary phases of operation, each of which feeds data into the 
 
 Every stage of duperemove is highly threaded.
 
+## Hashfiles
+
+
 ### Checksum phase
 #### Description
 **TODO: Describe how add_file() works, and how we resolve from the db which files to checksum**
@@ -19,6 +22,12 @@ To do this, see the "--hashes=hashfile" switch.
 #### CPU / memory / disk usage
   * High I/O usage - mostly streaming reads.
   * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
+
+#### Key data structures and functions
+    struct filerec
+
+    csum_whole_file()
+
 
 ### Find-dupes phase
 #### Description
