@@ -11,9 +11,8 @@ After this phase, duperemove is able to look at similar data. Data structures wh
 This phase can be bypassed to speed up subsequent execution on the same dataset.  
 To do this, see the "--hashes=hashfile" switch.
 #### CPU / memory / disk usage
-  * Disk intensive. The whole dataset is read (except for non-regular files and too small files).
+  * High I/O usage - mostly streaming reads.
   * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
-  * _(This seems old, from before we were using sqlite Lot of memory, depending of *blocksize* and dataset, linear increase. Expect 4GB of memory per 1TB of data)_
 
 ### Find-dupes phase
 #### Description
