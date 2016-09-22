@@ -4,7 +4,8 @@ Duperemove has 3 primary phases of operation, each of which feeds data into the 
 
 Every stage of duperemove is highly threaded.
 
-## Hashfiles
+## General
+#### Hashfiles
 
 Hashfiles are essentially sqlite3 database files with 3 tables, `config`, `files` and `hashes`. Hashfiles are meant to be reused - duperemove will store the results of the scan and dedupe stages to speed up subsequent runs.
 
@@ -20,7 +21,7 @@ If no hashfile option is specified, duperemove uses an in-memory sqlite database
 
 Each index will reduce write performance considerably so we must be careful when adding them to be sure they're an overall win.
 
-## Memstats
+#### Memstats
 
 Running duperemove with '--debug' will print structure size and allocation statistics. We can use this to easily get an idea of memory usage. The counters are not thread safe on all versions of duperemove so be careful not to rely directly on the counts we collect.
 
@@ -50,14 +51,14 @@ Higher level code:
 
 Lower level code:
   * `csum.c, csum-murmur3.c, csum-xxhash.c`: checksumming core
-  * `filerec.c`: file and inode management core
+  * `filerec.c`: file management core, defines `struct filerec`
   * `dbfile.c`: manages serialization of our data set to/from hashfiles (via sqlite3)
   * `dedupe.c`: provides an api to using the extent-same ioctl
-  * `hash-tree.c`: tree of duplicate hashes (see stage 1)
-  * `results-tree.c`: tree of duplicate extents (see stage 2 and stage 3)
+  * `hash-tree.c`: tree of duplicate hashes, defines `struct dupe_blocks_list` and `struct file_block`
+  * `results-tree.c`: tree of duplicate extents, defines `struct dupe_extents` and `struct extent`
 
 
-### Phase 1: Discover dedupe targets and checksum
+## Step 1: Discover dedupe targets and checksum
 #### Description
 In this phase duperemove discovers which files can be deduped, then hashes them. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
 
@@ -67,21 +68,12 @@ Next we take every file in the db and pass it to add_file_db(). add_file_db() ha
 
 Next, duperemove will compute hashes for the dataset. Each file marked for scan is read in *blocksize* chunks, each of which is checksumed and inserted directly into a database.
 
-After writing our hashes to the database, we then load **only those hashes which have at least 1 other duplicate**. These get loaded directly into our `hash-tree` structure which can then be fed directly to stage 2.
-
-#### Options
-This phase is affected by these optional options: "--hashfile=", "-b size", "-r", "--io-threads=N", "--lookup-extents=[yes|no]".  
-This phase **requires** a list of objects from either the command line or the database `files` table.
+After writing our hashes to the database, we then load **only those hashes which have at least 1 other duplicate**.
 
 #### Phase results
 After this phase, duperemove is able to look at similar data. Data structures which contains hashes and files information are stored in memory by default, ready for phase #2.  
 This phase can be bypassed to speed up subsequent execution on the same dataset.  
 To do this, see the "--read-hashes=hashfile" switch.
-
-#### CPU / memory / disk usage
-  * High I/O usage - mostly streaming reads.
-  * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
-  * Memory usage will be 1 `struct file_block` per duplicated block in our data set (see `hash-tree.h`)
 
 #### Key data structures and functions
     struct file_block
@@ -93,18 +85,30 @@ To do this, see the "--read-hashes=hashfile" switch.
     csum_whole_file()
     dbfile_load_hashes()
 
+#### Options
+This phase is affected by these optional options: "--hashfile=", "-b size", "-r", "--io-threads=N", "--lookup-extents=[yes|no]".  
+This phase **requires** a list of objects from either the command line or the database `files` table.
 
-### Find-dupes phase
+#### Resource Usage
+  * High I/O usage - mostly streaming reads.
+  * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
+  * Memory usage will be 1 `struct file_block` per duplicated block in our data set (see `hash-tree.h`)
+
+
+## Step 2: Find-dupes
 #### Description
 This phase uses hash-file maps from #1 to create lists of duplicate extents.  
 From hashes, duperemove extracts a list of files that holds the same data.  
 For all these files, a list of extents are created and compared with others to create a duplicate extents list.
-#### CPU / memory / disk usage
+#### Key data structures and functions
+
+#### Resource Usage
   * No disk consumption.
   * __This is not up to date Few more memory to store dupes extents list. This amount is negligible compared to #1.__
   * CPU intensive and can use as many cores as are available. Hyperthreading will hurt performance so we halve the number of used cores in that case.
 
-### Deduplication phase (btrfs only)
+
+## Step 3: Deduplication
 #### Description
 This last phase actually do the data deduplication.  
 For each dupes extents list found in #2, a structure is prepared and pass to the kernel via ioctl.  
