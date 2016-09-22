@@ -60,13 +60,13 @@ Lower level code:
 
 ### Checksum phase
 #### Description
-In this phase duperemove discovers which files can be deduped, then hashes them. We may skip hashing files whose hashes are already in the hashfile.
+In this phase duperemove discovers which files can be deduped, then hashes them. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
 
 We start by taking any files on the commandline and passing them to add_file(). If the filename is a directory, add_file() will scan it as well. If the file is a reasonable dedupe candidate, add_file() will create a filerec for it.
 
 Next we take every file in the db and pass it to add_file_db(). add_file_db() has the job of resolving what we have in the database with what we just found via add_file(). Most importantly - if a file already exists in the filerec hash, add_file_db() will check mtime on the filerec versus what is in the db. If there is a difference, that file is marked to be scanned, otherwise it will have the scan flag cleared. This way we never rescan a file that has not changed.
 
-Next, duperemove will compute hashes for the dataset. Each file is read in *blocksize* chunks, each of which is checksumed and inserted directly into a database. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
+Next, duperemove will compute hashes for the dataset. Each file marked for scan is read in *blocksize* chunks, each of which is checksumed and inserted directly into a database.
 
 After writing our hashes to the database, we then load **only those hashes which have at least 1 other duplicate**. These get loaded directly into our `hash-tree` structure which can then be fed directly to stage 2.
 
