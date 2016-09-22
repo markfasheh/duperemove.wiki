@@ -6,12 +6,29 @@ Every stage of duperemove is highly threaded.
 
 ## Hashfiles
 
+Hashfiles are essentially sqlite3 database files with 3 tables, `config`, `files` and `hashes`.
+
+
+If no hashfile option is specified, duperemove uses an in-memory sqlite database and otherwise proceeds as though the --hashfile option was given on the command line. Here is the database schema as of v0.11:
+
+    $ echo .schema | sqlite3 testing.dup
+    CREATE TABLE config(keyname TEXT PRIMARY KEY NOT NULL, keyval BLOB);
+    CREATE TABLE files(filename TEXT PRIMARY KEY NOT NULL, ino INTEGER, subvol INTEGER, size INTEGER, blocks INTEGER, mtime INTEGER, dedupe_seq INTEGER);
+    CREATE TABLE hashes(digest BLOB KEY NOT NULL, ino INTEGER, subvol INTEGER, loff INTEGER, flags INTEGER);
+    CREATE INDEX idx_digest on hashes(digest);
+    CREATE INDEX idx_hashes_inosub on hashes(ino, subvol);
+    CREATE INDEX idx_inosub on files(ino, subvol);
+
+Each index will reduce write performance considerably so we must be careful when adding them to be sure they're an overall win.
 
 ### Checksum phase
 #### Description
 **TODO: Describe how add_file() works, and how we resolve from the db which files to checksum**
 
-In this phase, duperemove will compute hashes for the dataset. The file list for hashing is taken from the command line and the hashfile, if an existing one is provided. Each file is read in *blocksize* chunks, each of which is checksumed and inserted into a database. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
+In this phase, duperemove will compute hashes for the dataset. The file list for hashing is taken from the command line and the hashfile, if an existing one is provided. Each file is read in *blocksize* chunks, each of which is checksumed and inserted directly into a database. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
+
+After writing our hashes to the database, we 
+
 #### Options
 This phase is affected by these optional options: "--hashfile=", "-b size", "-r", "--io-threads=N", "--lookup-extents=[yes|no]".  
 This phase **requires** a list of objects.
@@ -22,12 +39,14 @@ To do this, see the "--hashes=hashfile" switch.
 #### CPU / memory / disk usage
   * High I/O usage - mostly streaming reads.
   * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
+  * Memory usage will be around 1 `struct file_block` per duplicated block in our data set
 
 #### Key data structures and functions
     struct filerec
 
     csum_whole_file()
 
+    struct file_block
 
 ### Find-dupes phase
 #### Description
