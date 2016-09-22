@@ -6,7 +6,7 @@ Every stage of duperemove is highly threaded.
 
 ## Hashfiles
 
-Hashfiles are essentially sqlite3 database files with 3 tables, `config`, `files` and `hashes`.
+Hashfiles are essentially sqlite3 database files with 3 tables, `config`, `files` and `hashes`. Hashfiles are meant to be reused - duperemove will store the results of the scan and dedupe stages to speed up subsequent runs.
 
 
 If no hashfile option is specified, duperemove uses an in-memory sqlite database and otherwise proceeds as though the --hashfile option was given on the command line. Here is the database schema as of v0.11:
@@ -21,32 +21,79 @@ If no hashfile option is specified, duperemove uses an in-memory sqlite database
 
 Each index will reduce write performance considerably so we must be careful when adding them to be sure they're an overall win.
 
+#### Memstats
+
+Running duperemove with '--debug' will print structure size and allocation statistics. We can use this to easily get an idea of memory usage. The counters are not thread safe on all versions of duperemove so be careful not to rely directly on the counts we collect.
+
+For reference, here is the output from a very short run of duperemove v0.11:
+
+    struct file_block num: 0 sizeof: 88 total: 0 max: 16384 max total: 1441792
+    struct dupe_blocks_list num: 0 sizeof: 112 total: 0 max: 1 max total: 112
+    struct dupe_extents num: 0 sizeof: 112 total: 0 max: 1 max total: 112
+    struct extent num: 1 sizeof: 128 total: 128 max: 135 max total: 17280
+    struct extent_dedupe_info num: 0 sizeof: 24 total: 0 max: 0 max total: 0
+    struct filerec num: 0 sizeof: 184 total: 0 max: 128 max total: 23552
+    struct filerec_token num: 0 sizeof: 32 total: 0 max: 8128 max total: 260096
+    struct file_hash_head num: 0 sizeof: 48 total: 0 max: 128 max total: 6144
+    struct find_dupes_cmp num: 1 sizeof: 16 total: 16 max: 8060 max total: 128960
+    Sqlite3 used: 0  highwater: 2269920
+
+
+#### Code layout
+
+Here are some of the important duperemove source files and what they take care of. This is not an exhaustive list. Most of the code in duperemove is directed from the first 4 files. The rest provide core functionality for everything else to rely on.
+
+Higher level code:
+  * `duperemove.c`: Main program, drives all 3 stages
+  * `file_scan.c`: Drives most of the file scan and csum stage (1)
+  * `find_dupes.c`: Drives the find dupes stage (2)
+  * `run_dedupe.c`: Drives the dedupe stage (3)
+
+Lower level code:
+  * `csum.c, csum-murmur3.c, csum-xxhash.c`: checksumming core
+  * `filerec.c`: file and inode management core
+  * `dbfile.c`: manages serialization of our data set to/from hashfiles (via sqlite3)
+  * `dedupe.c`: provides an api to using the extent-same ioctl
+  * `hash-tree.c`: tree of duplicate hashes (see stage 1)
+  * `results-tree.c`: tree of duplicate extents (see stage 2 and stage 3)
+
+
 ### Checksum phase
 #### Description
-**TODO: Describe how add_file() works, and how we resolve from the db which files to checksum**
+In this phase duperemove discovers which files can be deduped, then hashes them. We may skip hashing files whose hashes are already in the hashfile.
 
-In this phase, duperemove will compute hashes for the dataset. The file list for hashing is taken from the command line and the hashfile, if an existing one is provided. Each file is read in *blocksize* chunks, each of which is checksumed and inserted directly into a database. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
+We start by taking any files on the commandline and passing them to add_file(). If the filename is a directory, add_file() will scan it as well. If the file is a reasonable dedupe candidate, add_file() will create a filerec for it.
 
-After writing our hashes to the database, we 
+Next we take every file in the db and pass it to add_file_db(). add_file_db() has the job of resolving what we have in the database with what we just found via add_file(). Most importantly - if a file already exists in the filerec hash, add_file_db() will check mtime on the filerec versus what is in the db. If there is a difference, that file is marked to be scanned, otherwise it will have the scan flag cleared. This way we never rescan a file that has not changed.
+
+Next, duperemove will compute hashes for the dataset. Each file is read in *blocksize* chunks, each of which is checksumed and inserted directly into a database. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
+
+After writing our hashes to the database, we then load **only those hashes which have at least 1 other duplicate**. These get loaded directly into our `hash-tree` structure which can then be fed directly to stage 2.
 
 #### Options
 This phase is affected by these optional options: "--hashfile=", "-b size", "-r", "--io-threads=N", "--lookup-extents=[yes|no]".  
-This phase **requires** a list of objects.
+This phase **requires** a list of objects from either the command line or the database `files` table.
+
 #### Phase results
 After this phase, duperemove is able to look at similar data. Data structures which contains hashes and files information are stored in memory by default, ready for phase #2.  
 This phase can be bypassed to speed up subsequent execution on the same dataset.  
-To do this, see the "--hashes=hashfile" switch.
+To do this, see the "--read-hashes=hashfile" switch.
+
 #### CPU / memory / disk usage
   * High I/O usage - mostly streaming reads.
   * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
   * Memory usage will be around 1 `struct file_block` per duplicated block in our data set
 
 #### Key data structures and functions
+    struct file_block
     struct filerec
 
+    add_file()
+    add_file_db()
+    dbfile_scan_files()
     csum_whole_file()
+    dbfile_load_hashes()
 
-    struct file_block
 
 ### Find-dupes phase
 #### Description
@@ -54,7 +101,7 @@ This phase uses hash-file maps from #1 to create lists of duplicate extents.
 From hashes, duperemove extracts a list of files that holds the same data.  
 For all these files, a list of extents are created and compared with others to create a duplicate extents list.
 #### CPU / memory / disk usage
-  * No dis consumption.
+  * No disk consumption.
   * __This is not up to date Few more memory to store dupes extents list. This amount is negligible compared to #1.__
   * CPU intensive and can use as many cores as are available. Hyperthreading will hurt performance so we halve the number of used cores in that case.
 
