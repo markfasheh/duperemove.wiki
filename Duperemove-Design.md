@@ -1,13 +1,12 @@
 # Duperemove Design
 ## 3-steps of operation
-Duperemove has 3 primary phases of operation, each of which feeds data into the next. Almost all duperemove command line options either change which steps are executed or alter the behavior of a specific step.
+Duperemove has 3 primary phases of operation, each of which feeds data into the next. Almost all duperemove command line options either change which steps are executed or alter the behavior of a specific step. The three stages are described below. In order, they are the checksum, find-dupes and dedupe stages.
 
 Every stage of duperemove is highly threaded.
 
 ## Hashfiles
 
 Hashfiles are essentially sqlite3 database files with 3 tables, `config`, `files` and `hashes`. Hashfiles are meant to be reused - duperemove will store the results of the scan and dedupe stages to speed up subsequent runs.
-
 
 If no hashfile option is specified, duperemove uses an in-memory sqlite database and otherwise proceeds as though the --hashfile option was given on the command line. Here is the database schema as of v0.11:
 
@@ -21,7 +20,7 @@ If no hashfile option is specified, duperemove uses an in-memory sqlite database
 
 Each index will reduce write performance considerably so we must be careful when adding them to be sure they're an overall win.
 
-#### Memstats
+## Memstats
 
 Running duperemove with '--debug' will print structure size and allocation statistics. We can use this to easily get an idea of memory usage. The counters are not thread safe on all versions of duperemove so be careful not to rely directly on the counts we collect.
 
@@ -58,7 +57,7 @@ Lower level code:
   * `results-tree.c`: tree of duplicate extents (see stage 2 and stage 3)
 
 
-### Checksum phase
+### Phase 1: Discover dedupe targets and checksum
 #### Description
 In this phase duperemove discovers which files can be deduped, then hashes them. If a hashfile is provided, duperemove will only compute hashes for those files which have changed since the last time a scan was run.
 
@@ -82,7 +81,7 @@ To do this, see the "--read-hashes=hashfile" switch.
 #### CPU / memory / disk usage
   * High I/O usage - mostly streaming reads.
   * Moderate CPU power for block hashing. However, reading files shall be the bottleneck.
-  * Memory usage will be around 1 `struct file_block` per duplicated block in our data set
+  * Memory usage will be 1 `struct file_block` per duplicated block in our data set (see `hash-tree.h`)
 
 #### Key data structures and functions
     struct file_block
