@@ -84,6 +84,7 @@ To do this, see the "--read-hashes=hashfile" switch.
     dbfile_scan_files()
     csum_whole_file()
     dbfile_load_hashes()
+    insert_hashed_block()
 
 #### Options
 This phase is affected by these optional options: "--hashfile=", "-b size", "-r", "--io-threads=N", "--lookup-extents=[yes|no]".  
