@@ -23,7 +23,7 @@ Each index will reduce write performance considerably so we must be careful when
 
 #### Memstats
 
-Running duperemove with '--debug' will print structure size and allocation statistics. We can use this to easily get an idea of memory usage. The counters are not thread safe on all versions of duperemove so be careful not to rely directly on the counts we collect.
+Running duperemove with '--debug' will print structure size and allocation statistics. We can use this to easily get an idea of structure size and memory usage. The counters are not thread safe on all versions of duperemove so be careful not to rely directly on the counts we collect.
 
 For reference, here is the output from a very short run of duperemove v0.11:
 
