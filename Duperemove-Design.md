@@ -108,6 +108,24 @@ For all these files, a list of extents are created and compared with others to c
   * __This is not up to date Few more memory to store dupes extents list. This amount is negligible compared to #1.__
   * CPU intensive and can use as many cores as are available. Hyperthreading will hurt performance so we halve the number of used cores in that case.
 
+#### Hacking on find-dupes
+
+This can be tricky because we're trying to balance at least 3 very important resources:
+ 1. cpu usage
+ 1. memory usage
+ 1. quality of dedupe
+
+Reducing CPU usage typically means we have to store more items in memory to track our compares. We have to be careful with this though as users can have hundreds of thousands of files (or more) in a data set and memory usage can very trivially skyrocket to untenable levels. Lastly all of this wants to get the most dedupe possible. If we give up on at least one of cpu usage (so compare **everything**) or memory usage (**track everything**), we can achieve the best dedupe results but very few people will have the resources to get through the program. Cutting back on cpu usage or memory usage involves having to make choices on what file compares to do which of course then affects the quality of dedupe.
+
+Fixing up find_dupes to be better is an ongoing project. Today it is balanced towards more dedupe and more memory usage, but there are some tools we have to help adjust that balance.
+
+- Firstly, we can isolate this stage with the --read-hashes option and an existing hashfile. See the [Duperemove Testing Project](https://github.com/markfasheh/duperemove-tests) for some sample hashfiles and software to generate data sets. This will make iterative development and testing very fast as you won't have to rescan files every test.
+- Once we're using --read-hashes, using 'time' is an easy way to figure out how much cpu we're using
+- For memory usage, duperemove tracks allocation of every non-trivial object. To get printouts in the code, insert calls to `print_mem_stats()`. memstats doesn't build with locking by default, you'll want to turn this on `make CFLAGS=-DLOCK_MEMSTATS` so that our counters stay coherent.
+- dedupe coverage stats are calculated in `stats.c`. This also not run by default as it is very expensive on the cpu however it can tell us on a file-by-file basis the total amount of duplicated blocks found and the total count of duplicated extents. If there's a difference then we know we're missing some amount of dedupe. For dedupe stats build with `make CFLAGS=-DPRINT_STATS`.
+
+
+
 
 ## Step 3: Deduplication
 #### Description
