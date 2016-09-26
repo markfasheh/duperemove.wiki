@@ -98,14 +98,14 @@ This phase **requires** a list of objects from either the command line or the da
 
 ## Step 2: Find-dupes
 #### Description
-This phase uses hash-file maps from #1 to create lists of duplicate extents.  
-From hashes, duperemove extracts a list of files that holds the same data.  
-For all these files, a list of extents are created and compared with others to create a duplicate extents list.
+This phase uses hash-file maps from #1 to create lists of duplicate extents. For each set of duplicate hashes duperemove builds a list of files that reference that hash. Each of these files then have their duplicated blocks compared to each other to create a tree of duplicate extents (we call it the 'results-tree')
+
 #### Key data structures and functions
 
 #### Resource Usage
   * No disk consumption.
-  * __This is not up to date Few more memory to store dupes extents list. This amount is negligible compared to #1.__
+  * Memory to store the extent lists
+  * Lots of memory to store accounting info (such as which files have already been compared)
   * CPU intensive and can use as many cores as are available. Hyperthreading will hurt performance so we halve the number of used cores in that case.
 
 #### Hacking on find-dupes
@@ -134,7 +134,9 @@ For each dupes extents list found in #2, a structure is prepared and pass to the
 Extents are looked up to get some statistics there.
 #### Options
 To run this phase, you must set the "-d" switch.  
+This stage is affected by the following options: "--io-threads=N", "--dedupe-options=XXX".
 See "--read-hashes=hashfile" if you want to bypass #1.
+
 #### CPU / memory / disk usage
   * Few disk, as the kernel will read duplicates extents to check data sanity bit by bit.
   * No more memory.
