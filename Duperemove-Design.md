@@ -129,15 +129,15 @@ Fixing up find_dupes to be better is an ongoing project. Today it is balanced to
 
 ## Step 3: Deduplication
 #### Description
-This last phase actually do the data deduplication.  
-For each dupes extents list found in #2, a structure is prepared and pass to the kernel via ioctl.  
-Extents are looked up to get some statistics there.
+This phase handles the actual deduplication work. For each dupes extents list found in #2 (or for each dupe block found in step 1), a structure is prepared and pass to the kernel via ioctl.  
+Extents are looked up via fiemap to get an idea of how many were marked shared before and after our dedupe. We also compare the extent start offset to our other extents for dedupe, allowing us to skip some instances of already-deduped data.
+
 #### Options
 To run this phase, you must set the "-d" switch.  
 This stage is affected by the following options: "--io-threads=N", "--dedupe-options=XXX".
 See "--read-hashes=hashfile" if you want to bypass #1.
 
 #### CPU / memory / disk usage
-  * Few disk, as the kernel will read duplicates extents to check data sanity bit by bit.
+  * Few disk, as the kernel will read duplicates extents to check data sanity bit by bit. After that, writes are just meta data changes.
   * No more memory.
-  * Lot of CPU power in kernel space, single threaded like #2.
+  * Multi-threaded, kernel-space will be doing lots of memcmp to check data
