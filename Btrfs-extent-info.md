@@ -35,7 +35,7 @@ We get implied refs when snapshotting a deep (> 1 level) tree. Basically btrfs w
 
 #### Resolving refs
 
-In the userspace code, this is handled by map_implied_refs() and account_all_refs().
+In the userspace code, this is handled by `map_implied_refs()` and `account_all_refs()`.
 
 To find a root from an extent, we can simply follow the backpointers. If we have a direct ref, then we are done. Otherwise we use the parent pointer to look up the parent extent block and so on until we have reached a root.
 
