@@ -31,6 +31,8 @@ The key type informs us as to what sort of information is stored. `BTRFS_TREE_BL
 
 Lastly, an _implied ref_ is when a tree block has refs on it that may not exist in any of its child nodes. Even though the refs might not exist further down the tree, the fact that our interior node has a ref means we need to account all nodes below it.
 
+We get implied refs when snapshotting a deep (> 1 level) tree. Basically btrfs wants the snapshotting operation to be as cheap as possible. In order to do this we just cow the root of the tree (NOTE: Double check, this may be the root + 1 level). This makes the snapshot extremely cheap but requires far more work at accounting time as we can no longer rely only on extent direct or indirect pointers to find the total number of roots referencing a given extent.
+
 #### Resolving refs
 
 In the userspace code, this is handled by map_implied_refs() and account_all_refs().
