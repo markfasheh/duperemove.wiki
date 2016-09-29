@@ -14,7 +14,19 @@ The goal of qgroup rescan is to rebuild the qgroup counters. We do this by visit
 
 ### The extent tree
 
-- types of refs (including implied)
+The extent tree contains a few different item types depending on what the extent is used for. The ones we are concerned with are `BTRFS_EXTENT_ITEM_KEY` and `BTRFS_METADATA_ITEM_KEY` which point to data and metadata extents, respectively.
+
+Aside from pointing to the data on disk, the extent tree items keep limited information on the number of refs and at least one backref pointer. A backref points to a either a tree root or a parent tree node (depending on type, more on that below).
+
+We call the backrefs that are bundled in the extent item `inline refs' - see `struct btrfs_extent_inline_ref` and `struct btrfs_extent_data_ref` for the specifics of each structure.
+
+In addition to inline refs, there are `keyed refs` which hold the same type of information but are stored within their own items inside the extent tree. Tree ordering ensures that keyed refs always come after the inline extent reference.
+
+References (whether inline or keyed) have one of the following keys `BTRFS_TREE_BLOCK_REF_KEY`, `BTRFS_EXTENT_DATA_REF_KEY`, `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY`
+
+The key type informs us as to what sort of information is stored. `BTRFS_TREE_BLOCK_REF_KEY` and `BTRFS_EXTENT_DATA_REF_KEY` contain a direct pointer to a root node. `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY` contain a pointer to a parent tree block.
+
+- NEXT implied refs
 
 
 
