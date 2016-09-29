@@ -23,7 +23,11 @@ Aside from pointing to the data on disk, the extent tree items keep limited info
 
 We call the backrefs that are bundled in the extent item `inline refs` - see `struct btrfs_extent_inline_ref` and `struct btrfs_extent_data_ref` for the specifics of each structure.
 
+We get inline refs by simply adding an extent to the filesystem - it will start with at least one inlined backpointer.
+
 In addition to inline refs, there are `keyed refs` which hold the same type of information but are stored within their own items inside the extent tree. Tree ordering ensures that keyed refs always come after the inline extent reference.
+
+Btrfs uses keyed refs when the space for refs in the extent item is exhausted.
 
 References (whether inline or keyed) have one of the following keys depending on the ref type and the extent type (data or metadata) - `BTRFS_TREE_BLOCK_REF_KEY`, `BTRFS_EXTENT_DATA_REF_KEY`, `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY`
 
