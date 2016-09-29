@@ -18,18 +18,19 @@ The extent tree contains a few different item types depending on what the extent
 
 Aside from pointing to the data on disk, the extent tree items keep limited information on the number of refs and at least one backref pointer. A backref points to a either a tree root or a parent tree node (depending on type, more on that below).
 
-We call the backrefs that are bundled in the extent item `inline refs' - see `struct btrfs_extent_inline_ref` and `struct btrfs_extent_data_ref` for the specifics of each structure.
+We call the backrefs that are bundled in the extent item `inline refs` - see `struct btrfs_extent_inline_ref` and `struct btrfs_extent_data_ref` for the specifics of each structure.
 
 In addition to inline refs, there are `keyed refs` which hold the same type of information but are stored within their own items inside the extent tree. Tree ordering ensures that keyed refs always come after the inline extent reference.
 
-References (whether inline or keyed) have one of the following keys `BTRFS_TREE_BLOCK_REF_KEY`, `BTRFS_EXTENT_DATA_REF_KEY`, `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY`
+References (whether inline or keyed) have one of the following keys depending on the ref type and the extent type (data or metadata) - `BTRFS_TREE_BLOCK_REF_KEY`, `BTRFS_EXTENT_DATA_REF_KEY`, `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY`
 
-The key type informs us as to what sort of information is stored. `BTRFS_TREE_BLOCK_REF_KEY` and `BTRFS_EXTENT_DATA_REF_KEY` contain a direct pointer to a root node. `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY` contain a pointer to a parent tree block - these are _indirect refs_).
+The key type informs us as to what sort of information is stored. `BTRFS_TREE_BLOCK_REF_KEY` and `BTRFS_EXTENT_DATA_REF_KEY` contain a direct pointer to a root node - we can call these `direct refs`. `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY` contain a pointer to a parent tree block - these are _indirect refs_ which have to be resolved.
 
-- NEXT implied refs
-- how we go from a tree pointer to an actual root
+#### Resolving an indirect ref
 
-### Qgroup rescan algorithm
+
+
+#### Qgroup rescan algorithm
 
 For setup, we find all the roots and allocate some tracking objects for each one.
 
