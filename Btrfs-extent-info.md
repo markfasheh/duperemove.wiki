@@ -24,9 +24,16 @@ In addition to inline refs, there are `keyed refs` which hold the same type of i
 
 References (whether inline or keyed) have one of the following keys `BTRFS_TREE_BLOCK_REF_KEY`, `BTRFS_EXTENT_DATA_REF_KEY`, `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY`
 
-The key type informs us as to what sort of information is stored. `BTRFS_TREE_BLOCK_REF_KEY` and `BTRFS_EXTENT_DATA_REF_KEY` contain a direct pointer to a root node. `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY` contain a pointer to a parent tree block.
+The key type informs us as to what sort of information is stored. `BTRFS_TREE_BLOCK_REF_KEY` and `BTRFS_EXTENT_DATA_REF_KEY` contain a direct pointer to a root node. `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY` contain a pointer to a parent tree block - these are _indirect refs_).
 
 - NEXT implied refs
+- how we go from a tree pointer to an actual root
+
+### Qgroup rescan algorithm
+
+For setup, we find all the roots and allocate some tracking objects for each one.
+
+Next is a straight-forward walk of the extent tree. For each extent ref (whether from a key or inline) we allocate a ref object. If the ref is a _direct ref_, we know it can immediately be added to a root (though the code doesn't do this). We store all refs, and resolve the indirect refs later.
 
 
 
