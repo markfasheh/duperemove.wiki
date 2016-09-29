@@ -11,7 +11,7 @@ This document will not go into the delayed ref handling code (but that's all in 
 
 [btrfs-progs/ulist.c](http://git.kernel.org/cgit/linux/kernel/git/kdave/btrfs-progs.git/tree/ulist.c) - A list implementation that is transparently handles duplicate entries. The API is frankly, ugly and error-prone. However ulist provides an important function in that it helps us avoid some otherwise naturally recursive algorithms.
 
-## Qgroup scan/rescan
+### Qgroup scan/rescan
 
 The goal of qgroup rescan is to rebuild the qgroup counters. We do this by visiting every extent in the `extent-tree` and finding all the subvolume roots which point to it. From there the qgroup code can easily figure which extents are exclusive or shared and adjust the counters appropriately. While the qgroup code is concerned with counting roots this is also essentially reference counting our extents.
 
@@ -51,8 +51,5 @@ After that we have a fully resolved tree of refs and can get our root counts by 
 
 
 ## btrfs-extent-same / clone ioctls
-   - Mostly I will explain my understanding of how the btrfs clone code merges (or doesn't really) extents
 
-## Bookending
-
-The btrfs wiki has information on this
+Clone generally places file_extent_items wherever asked. It makes no attempt to merge adjacent items that may be contiguous.
