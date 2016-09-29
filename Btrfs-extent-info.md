@@ -7,6 +7,9 @@ This document will not go into the delayed ref handling code (but that's all in 
 
 <https://en.wikipedia.org/wiki/Btrfs#Extents> to understand that we have two mechanisms at work here. the `extent-tree` is what is actually holding the extents. Files track their references to extents via `extent data items`. The `extent data items` are kept in leaf nodes of the corresponding fs tree.
 
+[btrfs-progs/qgroup-verify.c](http://git.kernel.org/cgit/linux/kernel/git/kdave/btrfs-progs.git/tree/qgroup-verify.c) - the userspace quota group checker. Easier to understand than the kernel and by necessity uses the same algorithm.
+
+[btrfs-progs/ulist.c](http://git.kernel.org/cgit/linux/kernel/git/kdave/btrfs-progs.git/tree/ulist.c) - A list implementation that is transparently handles duplicate entries. The API is frankly, ugly and error-prone. However ulist provides an important function in that it helps us avoid some otherwise naturally recursive algorithms.
 
 ## Qgroup scan/rescan
 
@@ -26,16 +29,25 @@ References (whether inline or keyed) have one of the following keys depending on
 
 The key type informs us as to what sort of information is stored. `BTRFS_TREE_BLOCK_REF_KEY` and `BTRFS_EXTENT_DATA_REF_KEY` contain a direct pointer to a root node - we can call these `direct refs`. `BTRFS_SHARED_DATA_REF_KEY` and `BTRFS_SHARED_BLOCK_REF_KEY` contain a pointer to a parent tree block - these are _indirect refs_ which have to be resolved.
 
-#### Resolving an indirect ref
+Lastly, an _implied ref_ is when a tree block has refs on it that may not exist in any of its child nodes. Even though the refs might not exist further down the tree, the fact that our interior node has a ref means we need to account all nodes below it.
 
+#### Resolving refs
 
+In the userspace code, this is handled by map_implied_refs() and account_all_refs().
+
+To find a root from an extent, we can simply follow the backpointers. If we have a direct ref, then we are done. Otherwise we use the parent pointer to look up the parent extent block and so on until we have reached a root.
+
+To map implied refs, we visit every tree ref. If it's an interior node, we first map a root to it via the above algorithm. Then we descend down the actual tree node to each leaf. Note that this is the first time we're reading _outside_ the extent tree. For each fs tree leaf we walk the items array and add refs for each `EXTENT_DATA_KEY` we find (again via the above algorithm).
 
 #### Qgroup rescan algorithm
 
 For setup, we find all the roots and allocate some tracking objects for each one.
 
-Next is a straight-forward walk of the extent tree. For each extent ref (whether from a key or inline) we allocate a ref object. If the ref is a _direct ref_, we know it can immediately be added to a root (though the code doesn't do this). We store all refs, and resolve the indirect refs later.
+Next is a straight-forward walk of the extent tree. This happens in `scan_extents()`. For each extent ref (whether from a key or inline, direct, or indirect) we allocate a ref object. We also track tree interior nodes during this process to make the walk in `map_implied_refs()` easier.
 
+Then the ref objects are resolved via `map_implied_refs()` first, then the rest in `account_all_refs()`. The resolution algorithms used are described above.
+
+After that we have a fully resolved tree of refs and can get our root counts by just walking them.
 
 
 ## btrfs-extent-same / clone ioctls
