@@ -1,17 +1,15 @@
 Welcome to the Duperemove wiki!
 
-Please keep in mind that this wiki a work in progress, and I am very early in the process of filling out these pages.
-
 # What is Duperemove
 
 Duperemove is a Linux tool for finding duplicate extents in files. If run against file system that supports the Linux extent-same ioctl, it can optionally submit those extents to the kernel for deduplication.
 
 # Duperemove User Documentation
-[Frequently Asked Questions (for git master)](https://github.com/markfasheh/duperemove/blob/master/FAQ.md)
+[Frequently Asked Questions(for git master)](http://markfasheh.github.io/duperemove/duperemove.html#10)
 
-[README and Usage Examples (for git master)](https://github.com/markfasheh/duperemove/blob/master/README.md)
+[Usage Examples (for git master)](http://markfasheh.github.io/duperemove/duperemove.html#7)
 
-# Duperemove Design
+# Duperemove Design (also hints on hacking)
 
 [Duperemove phase description & consumption](https://github.com/markfasheh/duperemove/wiki/Duperemove-Design)
 
@@ -21,6 +19,6 @@ Duperemove is a Linux tool for finding duplicate extents in files. If run agains
 
 _See the sidebar for version specific performance tests_
 
-# Development
+# Development Tasks
 
 [Tasks](https://github.com/markfasheh/duperemove/wiki/Development-Tasks)
