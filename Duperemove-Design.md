@@ -5,6 +5,23 @@ Duperemove has 3 primary phases of operation, each of which feeds data into the 
 Every stage of duperemove is highly threaded.
 
 ## General
+#### Tips for hacking on duperemove
+
+You can skip this if you just want to learn about Duperemove design.
+
+Please do a git checkout of the [Duperemove Testing Project](https://github.com/markfasheh/duperemove-tests) and familiarize yourself with it. It has tests, sample hashfiles and some software for generating test data.
+
+Pay attention to the `--read-hashes` and `--write-hashes` switches as they allow us to isolate different stages of operation.
+
+For instructions on how to do performance runs, see the [Performance Testing](https://github.com/markfasheh/duperemove/wiki/Performance-Testing) page. It also has examples on using the `--read-hashes` and `--write-hashes` switches.
+
+Do `make DEBUG=1` for all tests that are not performance sensitive.
+
+To get per-file stats on how much was deduped (very useful when hacking on find-dupes), do `make CFLAGS=-DPRINT_STATS`. These can take a while to generate so go get a cup of coffee while it runs.
+
+When hacking on the hashfile format, use `sqlite3_analyzer` to get an idea of how much space your changes take. It is extremely thorough and can even tell us the cost of things like an index, etc.
+
+
 #### Hashfiles
 
 Hashfiles are essentially sqlite3 database files with 3 tables, `config`, `files` and `hashes`. Hashfiles are meant to be reused - duperemove will store the results of the scan and dedupe stages to speed up subsequent runs.
