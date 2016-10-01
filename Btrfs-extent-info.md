@@ -11,6 +11,8 @@ This document will not go into the delayed ref handling code (but that's all in 
 
 [btrfs-progs/ulist.c](http://git.kernel.org/cgit/linux/kernel/git/kdave/btrfs-progs.git/tree/ulist.c) - A list implementation that is transparently handles duplicate entries. The API is frankly, ugly and error-prone. However ulist provides an important function in that it helps us avoid some otherwise naturally recursive algorithms.
 
+[An old e-mail from Josef](http://permalink.gmane.org/gmane.comp.file-systems.btrfs/34405) Ignore the qgroup and defrag talk it's all ancient by now, but Josef does a good job of laying out out how extents and snapshots work together at the top of that e-mail.
+
 ### Qgroup scan/rescan
 
 The goal of qgroup rescan is to rebuild the qgroup counters. We do this by visiting every extent in the `extent-tree` and finding all the subvolume roots which point to it. From there the qgroup code can easily figure which extents are exclusive or shared and adjust the counters appropriately. While the qgroup code is concerned with counting roots this is also essentially reference counting our extents.
