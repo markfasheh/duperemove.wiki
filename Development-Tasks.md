@@ -104,7 +104,7 @@ We have a kernel component which needs maintenance, this list describes some of 
 
 - [ ] We have a very messy story with respect to open modes for deduping files. For example, see
 <https://github.com/markfasheh/duperemove/issues/86> and 
-<https://github.com/markfasheh/duperemove/issues/129>. We're opening O_RDWR because the kernel insists on them being open for write, (unless the user is root). The relevant line is in `vfs_dedupe_file_range()`:
+<https://github.com/markfasheh/duperemove/issues/129>. We're opening dedupe targets O_RDWR because the kernel insists on them being open for write, (unless the user is root). The relevant line is in `vfs_dedupe_file_range()`:
 
     		} else if (!(is_admin || (dst_file->f_mode & FMODE_WRITE))) {
     			info->status = -EINVAL;
