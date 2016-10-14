@@ -4,6 +4,15 @@ If a task has been checkmarked, it is at least feature complete and in master br
 
 # Small / Medium Tasks
 
+- [ ] Test/benchmark the following possible enhancements for csum_whole_file()
+  - posix_fadvise with POSIX_FADV_SEQUENTIAL
+  - readahead(2)
+  - mmap (with madvise)
+  - ioctl BLKRASET et BLKRAGET : set readahead for the whole fs
+
+- [ ] csum_whole_file() should do the count of pre-deduped shared bytes for each file while fiemapping for extent
+flags. Then we won't have to do it in the dedupe stage - reducing the total number of calls to fiemap we make.
+
 - [x] Move our file backend to an sqlite db.
   - This is particularly important because the next version of duperemove will depend more heavily on the file backend and I would like to get the sqlite backend in there before we push that out.
   - right now our backend is essentially a streaming write of memory state to disk. This works great for unit testing of the various dedupe stages, but as soon as we want to do anything fancy with our data things are going to need major updating. Before that happens, I'd like to move to a backend that can handle a couple of essentials such as caching, random access, and flexibility to grow portions of a dataset.
@@ -14,19 +23,10 @@ If a task has been checkmarked, it is at least feature complete and in master br
   - Might require small enhancements to the dedupe core but otherwise it can handle this pretty easily.
   - [Related Discussion](https://github.com/markfasheh/duperemove/issues/43)
 
-- [ ] Test/benchmark the following possible enhancements for csum_whole_file()
-  - posix_fadvise with POSIX_FADV_SEQUENTIAL
-  - readahead(2)
-  - mmap (with madvise)
-  - ioctl BLKRASET et BLKRAGET : set readahead for the whole fs
-
 - [x] csum_whole_file() still does a read/checksum of holes and unwritten
   extents (even though we detect and mark them now).  If we calculate and
   store (in memory) the checksum of a zero'd block, we can skip the read and
   copy our known value directly into the block digest member.
-
-- [ ] csum_whole_file() should do the count of pre-deduped shared bytes for each file while fiemapping for extent
-flags. Then we won't have to do it in the dedupe stage - reducing the total number of calls to fiemap we make.
 
 - [x] Import sha256 module from polarssl
    - it looks like their sha256.c and sha256.h files are pretty nicely self contained
@@ -46,7 +46,14 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 # Large Tasks
 
-- [x] **(done excpet now we use mtime so as to be portable)** Store results of our search to speed up subsequent runs.
+- [ ] Lookup extent owners during checksum phase
+  - This is waiting on implementation of a new ioctl to reverse map extents to inodes
+  - We can use this later for a more accurate duplicate extent search.
+  - Can also be used to skip reading extents that have already been read.
+    For example, if files A and B share an extent, we can just copy the
+    hashes from the first read instead of checksumming it twice.
+
+- [x] **(done except now we use mtime so as to be portable)** Store results of our search to speed up subsequent runs.
   - When writing hashes, store latest btrfs transaction id in the hash file (import find-new from btrfsprogs for this)
   - When reading hashes and we have a transaction id, do a scan of btrfs objects to see which inodes have changed.
     - Changed inodes get re-checksummed
@@ -55,13 +62,6 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
   - To tie this all together, we need to add an option (maybe simply called --hash-file?) which acts as a create-or-update
     mode for hash file usage. Now the user can run duperemove, with one command, on a regular basis and we'll automatically
     keep the hash database updated.
-
-- [ ] Lookup extent owners during checksum phase
-  - This is waiting on implementation of a new ioctl to reverse map extents to inodes
-  - We can use this later for a more accurate duplicate extent search.
-  - Can also be used to skip reading extents that have already been read.
-    For example, if files A and B share an extent, we can just copy the
-    hashes from the first read instead of checksumming it twice.
 
 - [x] Multi-threaded extent search.
   - This needs locking and atomic updates to some fields, so it's not quite
@@ -101,6 +101,15 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 # Kernel Work
 
 We have a kernel component which needs maintenance, this list describes some of those tasks. Actual discussion / development needs to happen on the btrfs mailing list. But it's nice to have the dedupe tasks all in one place.
+
+- [ ] We have a very messy story with respect to open modes for deduping files. For example, see
+<https://github.com/markfasheh/duperemove/issues/86> and 
+<https://github.com/markfasheh/duperemove/issues/129>. We're opening O_RDWR because the kernel insists on them being open for write, (unless the user is root). The relevant line is in `vfs_dedupe_file_range()`:
+
+    		} else if (!(is_admin || (dst_file->f_mode & FMODE_WRITE))) {
+    			info->status = -EINVAL;
+This seemed like a good idea when I implemented the ioctl - we were worried about the implication of one user being able to dedupe another users files. The check is too coarse though and as a result we have many complaints about not being able to dedupe readonly files as a non-root user.
+_The most obvious fix here would be to simply delete the check. Users could then use -A (and we need to update the documentation) to force read-only opens. Once the fix is in the wild long enough we can revert to always opening readonly._
 
 - [x] Allow dedupe of extents with non-aligned length. Basically we want to dedupe the tail of files and extent-same was rejecting unaligned len. Fix is in the btrfs tree.
 
