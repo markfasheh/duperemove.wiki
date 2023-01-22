@@ -38,7 +38,7 @@ The first two tests measure performance of the file hash and extent finding step
 
 We reboot to run with no disk cache present. The numbers until now were just breaking down the first two steps for informational purposes. This is representative of what a user would actually experience if they ran duperemove against this data set. I saved the results to a file to check for errors.
 
-    weyoun2:~ # time -drh --io-threads=16 --hashfile=test.dup /btrfs/ &> full_run.txt
+    weyoun2:~ # time duperemove -drh --io-threads=16 --hashfile=test.dup /btrfs/ &> full_run.txt
     real    42m13.699s
     user    3m58.341s
     sys     32m4.163s
