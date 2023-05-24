@@ -9,6 +9,7 @@ If a task has been checkmarked, it is at least feature complete and in master br
   - readahead(2)
   - mmap (with madvise)
   - ioctl BLKRASET et BLKRAGET : set readahead for the whole fs
+  - io_uring
 
 - [ ] csum_whole_file() should do the count of pre-deduped shared bytes for each file while fiemapping for extent
 flags. Then we won't have to do it in the dedupe stage - reducing the total number of calls to fiemap we make.
@@ -43,6 +44,13 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 - [x] Use capabilities of SQL for efficiency
   - `dbfile_load_hashes_bloom`: query for digests that occur more than once and iterate over those (e.g. `select digest from hashes group by digest having count(*) > 1;`)
+
+- [ ] Improve `duperemove --help` output
+
+- [ ] Implement incremental deduplication. In this mode, we would run the deduplication phase every n new files. This would reduce cpu and memory consumption for the deduplication phase, especially on very large dataset.
+
+- [ ] Allow user to process a single file/directory while keeping previous files on the hashfiles. This would help people with very large dataset, where searching for new files might take a lot of time, if they know which files have changed.
+  - For example: an directory with data splited by year and month. The user knows that new files are located in the last months, yet wants to deduplicate those files with the previous periods.
 
 # Large Tasks
 
