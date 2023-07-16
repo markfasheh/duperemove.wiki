@@ -52,6 +52,8 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 - [ ] Allow user to process a single file/directory while keeping previous files on the hashfiles. This would help people with very large dataset, where searching for new files might take a lot of time, if they know which files have changed.
   - For example: an directory with data splited by year and month. The user knows that new files are located in the last months, yet wants to deduplicate those files with the previous periods.
 
+- [ ] Improve partial lookup. Currently, the code loops for each filerec. Maybe rebase it on top of sqlite or exclude unscaned filerec ?
+
 # Large Tasks
 
 - [ ] Lookup extent owners during checksum phase
