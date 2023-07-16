@@ -45,7 +45,7 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 - [x] Use capabilities of SQL for efficiency
   - `dbfile_load_hashes_bloom`: query for digests that occur more than once and iterate over those (e.g. `select digest from hashes group by digest having count(*) > 1;`)
 
-- [ ] Improve `duperemove --help` output
+- [x] Improve `duperemove --help` output
 
 - [x] Implement incremental deduplication. In this mode, we would run the deduplication phase every n new files. This would reduce cpu and memory consumption for the deduplication phase, especially on very large dataset.
 
