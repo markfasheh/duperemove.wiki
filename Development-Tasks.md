@@ -54,6 +54,8 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 - [ ] Improve partial lookup. Currently, the code loops for each filerec. Maybe rebase it on top of sqlite or exclude unscaned filerec ?
 
+- [ ] Always compute a hash for the entire file. Block deduplication is expensive, but extent deduplication misses some obvious opportunities : a per-file global hash would be a cheap way to fetch easy catches.
+
 # Large Tasks
 
 - [ ] Lookup extent owners during checksum phase
