@@ -56,6 +56,8 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 - [ ] Always compute a hash for the entire file. Block deduplication is expensive, but extent deduplication misses some obvious opportunities : a per-file global hash would be a cheap way to fetch easy catches.
 
+- [ ] Reimplement the run_filerec_stats() function with extent' support
+
 # Large Tasks
 
 - [ ] Lookup extent owners during checksum phase
