@@ -58,6 +58,8 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 - [ ] Reimplement the run_filerec_stats() function with extent' support
 
+- [ ] Update memory and cpu usage samples in the documentation as well as the hardware recommandations etc
+
 # Large Tasks
 
 - [ ] Lookup extent owners during checksum phase
