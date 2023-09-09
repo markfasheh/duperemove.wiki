@@ -60,6 +60,8 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 - [ ] Update memory and cpu usage samples in the documentation as well as the hardware recommandations etc
 
+- [ ] Check if we need to open files in read-write mode. If not, then make readonly the default and remove the option.
+
 # Large Tasks
 
 - [ ] Lookup extent owners during checksum phase
