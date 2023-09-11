@@ -120,7 +120,7 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 We have a kernel component which needs maintenance, this list describes some of those tasks. Actual discussion / development needs to happen on the btrfs mailing list. But it's nice to have the dedupe tasks all in one place.
 
-- [ ] We have a very messy story with respect to open modes for deduping files. For example, see
+- [x] We have a very messy story with respect to open modes for deduping files. For example, see
 <https://github.com/markfasheh/duperemove/issues/86> and 
 <https://github.com/markfasheh/duperemove/issues/129>. We're opening dedupe targets O_RDWR because the kernel insists on them being open for write, (unless the user is root). The relevant line is in `vfs_dedupe_file_range()`:
 
