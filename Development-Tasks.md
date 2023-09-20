@@ -49,18 +49,18 @@ flags. Then we won't have to do it in the dedupe stage - reducing the total numb
 
 - [x] Implement incremental deduplication. In this mode, we would run the deduplication phase every n new files. This would reduce cpu and memory consumption for the deduplication phase, especially on very large dataset.
 
-- [ ] Allow user to process a single file/directory while keeping previous files on the hashfiles. This would help people with very large dataset, where searching for new files might take a lot of time, if they know which files have changed.
+- [x] Allow user to process a single file/directory while keeping previous files on the hashfiles. This would help people with very large dataset, where searching for new files might take a lot of time, if they know which files have changed.
   - For example: an directory with data splited by year and month. The user knows that new files are located in the last months, yet wants to deduplicate those files with the previous periods.
 
-- [ ] Improve partial lookup. Currently, the code loops for each filerec. Maybe rebase it on top of sqlite or exclude unscaned filerec ?
+- [x] Improve partial lookup. Currently, the code loops for each filerec. Maybe rebase it on top of sqlite or exclude unscaned filerec ?
 
-- [ ] Always compute a hash for the entire file. Block deduplication is expensive, but extent deduplication misses some obvious opportunities : a per-file global hash would be a cheap way to fetch easy catches.
+- [x] Always compute a hash for the entire file. Block deduplication is expensive, but extent deduplication misses some obvious opportunities : a per-file global hash would be a cheap way to fetch easy catches.
 
 - [ ] Reimplement the run_filerec_stats() function with extent' support
 
 - [ ] Update memory and cpu usage samples in the documentation as well as the hardware recommandations etc
 
-- [ ] Check if we need to open files in read-write mode. If not, then make readonly the default and remove the option.
+- [x] Check if we need to open files in read-write mode. If not, then make readonly the default and remove the option.
 
 # Large Tasks
 
