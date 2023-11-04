@@ -52,6 +52,21 @@ The run was shutdown at 14%.
 |:---:  |---    |---    |---    |---    |---    |--- |
 | **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes --dedupe-option=partial | 11359.23 | 23423.60 | 1:55:54 | 559952 | 105MB |
 
+## Large number of identical small files dataset: size: 3.9G, Number of regular files: 1000000, Average file size: 1KB
+### Without partial lookup
+|       | **Command**   | **User time (seconds)**       | **System time (seconds)**     | **Elapsed (wall clock) time (h:mm:ss or m:ss)**       | **Maximum resident set size (kbytes)**        | Hashfile size |
+|:---:  |---    |---    |---    |---    |---    |--- |
+| **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes |  |  |  |  |  |
+| **First run with deduplication**      | duperemove -rh data/ --hashfile=/tmp/hashes -d |  |  |  |  |  |
+| **Second run without changes**        | duperemove -rh data/ --hashfile=/tmp/hashes |  |  |  |  |  |
+
+### With partial lookup
+|       | **Command**   | **User time (seconds)**       | **System time (seconds)**     | **Elapsed (wall clock) time (h:mm:ss or m:ss)**       | **Maximum resident set size (kbytes)**        | Hashfile size |
+|:---:  |---    |---    |---    |---    |---    |--- |
+| **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes --dedupe-option=partial  |  |  |  |  |  |
+| **First run with deduplication**      | duperemove -rh data/ --hashfile=/tmp/hashes -d --dedupe-option=partial |  |  |  |  |  |
+| **Second run without changes**        | duperemove -rh data/ --hashfile=/tmp/hashes --dedupe-option=partial |  |  |  |  |  |
+
 # Hardware details
 ## Kernel/Distribution
 ```
