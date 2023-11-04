@@ -56,7 +56,8 @@ The run was shutdown at 14%.
 ### Without partial lookup
 |       | **Command**   | **User time (seconds)**       | **System time (seconds)**     | **Elapsed (wall clock) time (h:mm:ss or m:ss)**       | **Maximum resident set size (kbytes)**        | Hashfile size |
 |:---:  |---    |---    |---    |---    |---    |--- |
-| **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes | 6189.95 | 3485.18 | 2:10:10 | 801312 | 283M |
+| **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes |  6189.95  |  3485.18  |  2:10:10  |  801312  |  283M 
+ |
 | **First run with deduplication**      | duperemove -rh data/ --hashfile=/tmp/hashes -d |  |  |  |  |  |
 | **Second run without changes**        | duperemove -rh data/ --hashfile=/tmp/hashes |  |  |  |  |  |
 
