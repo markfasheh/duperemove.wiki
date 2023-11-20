@@ -63,7 +63,7 @@ The run was shutdown, all the files were scanned but the potentials duplicates w
 ### With partial lookup
 |       | **Command**   | **User time (seconds)**       | **System time (seconds)**     | **Elapsed (wall clock) time (h:mm:ss or m:ss)**       | **Maximum resident set size (kbytes)**        | Hashfile size |
 |:---:  |---    |---    |---    |---    |---    |--- |
-| **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes -d --dedupe-option=partial |  |  |  |  |  |
+| **First run without deduplication**   | duperemove -rh data/ --hashfile=/tmp/hashes --dedupe-option=partial |  |  |  |  |  |
 | **First run with deduplication**      | duperemove -rh data/ --hashfile=/tmp/hashes -d --dedupe-option=partial |  |  |  |  |  |
 | **Second run without changes**        | duperemove -rh data/ --hashfile=/tmp/hashes --dedupe-option=partial |  |  |  | |  |
 
@@ -77,7 +77,7 @@ Description:	Debian GNU/Linux trixie/sid
 Release:	n/a
 Codename:	trixie
 3.93 [jack:~] uname -a
-Linux debian 6.4.0-4-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.4.13-1 (2023-08-31) x86_64 GNU/Linux
+Linux debian 6.5.0-4-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.5.10-1 (2023-11-03) x86_64 GNU/Linux
 ```
 
 ## CPU (Ryzen 3600, 12 x 3.60GHz)
