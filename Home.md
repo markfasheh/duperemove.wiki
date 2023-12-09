@@ -5,9 +5,7 @@ Welcome to the Duperemove wiki!
 Duperemove is a Linux tool for finding duplicate regions in files. If run against file system that supports the Linux extent-same ioctl, it can optionally submit those extents to the kernel for deduplication.
 
 # Duperemove User Documentation
-[Frequently Asked Questions(for git master)](http://markfasheh.github.io/duperemove/duperemove.html#10)
-
-[Usage Examples (for git master)](http://markfasheh.github.io/duperemove/duperemove.html#7)
+[Frequently Asked Questions and Usage Example(for git master)](http://markfasheh.github.io/duperemove/duperemove.html)
 
 # Duperemove Design (also hints on hacking)
 
