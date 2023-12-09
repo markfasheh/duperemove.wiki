@@ -6,6 +6,7 @@ Duperemove is a Linux tool for finding duplicate regions in files. If run agains
 
 # Duperemove User Documentation
 [Frequently Asked Questions and Usage Example(for git master)](http://markfasheh.github.io/duperemove/duperemove.html)
+
 [Filesystem requirements](https://github.com/markfasheh/duperemove/wiki/Filesystem-requirements)
 
 # Duperemove Design (also hints on hacking)
